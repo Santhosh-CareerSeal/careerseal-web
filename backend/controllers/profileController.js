@@ -7,9 +7,12 @@ const getProfileDetails = async (req, res) => {
     const userId = req.user.userId
     const student = await prisma.student.findUnique({ where: { userId } })
     if (student) {
-      student.aadhaarNumber = decrypt(student.aadhaarNumber)
-      student.passportNumber = decrypt(student.passportNumber)
       student.contactNumber = decrypt(student.contactNumber)
+      // Identity numbers are no longer collected or shown.
+      student.aadhaarNumber = null
+      student.passportNumber = null
+      student.panNumber = null
+      student.pfAccountNumber = null
     }
     const user = await prisma.user.findUnique({ where: { id: userId }, select: { emailVerified: true } })
     res.json({ student, emailVerified: user?.emailVerified || false })
@@ -30,11 +33,12 @@ const completeProfile = async (req, res) => {
       workStatus, currentCompany, jobTitle, workExperience, projects, employmentHistory,
       preferredJobType, preferredWorkLocation, noticePeriod, expectedSalary,
       technicalSkills, softSkills, languagesKnown, certifications, toolsAndSoftware,
-      hobbies, pfAccountNumber, aadhaarNumber, passportNumber, digiLockerStatus, bio
+      hobbies, digiLockerStatus, bio
     } = req.body
+    // Aadhaar, passport, PAN and PF numbers are no longer collected (not needed
+    // until real eKYC exists, and Aadhaar storage is restricted by UIDAI rules).
+    // Any such fields in the request are ignored.
 
-    const encryptedAadhaar = encrypt(aadhaarNumber)
-    const encryptedPassport = encrypt(passportNumber)
     const encryptedContact = encrypt(contactNumber)
     const parsedCollegeId = (collegeId && collegeId !== 'other' && !isNaN(parseInt(collegeId))) ? parseInt(collegeId) : null
     const education = `${degree || ''} ${branch || ''} ${collegeName || ''}`.trim()
@@ -44,7 +48,7 @@ const completeProfile = async (req, res) => {
     const student = await prisma.student.upsert({
       where: { userId },
       update: {
-        legalFullName, photoUrl, dateOfBirth, gender, contactNumber, address, city, state, pincode,
+        legalFullName, photoUrl, dateOfBirth, gender, contactNumber: encryptedContact, address, city, state, pincode,
         schoolName, schoolBoard, schoolPassingYear, schoolPercentage,
         twelfthSchoolName, twelfthBoard, twelfthPassingYear, twelfthPercentage,
         collegeName, collegeId: parsedCollegeId, degree, branch, collegePassingYear, collegeCGPA,
@@ -52,11 +56,11 @@ const completeProfile = async (req, res) => {
         workStatus, currentCompany, jobTitle, workExperience, projects, employmentHistory,
         preferredJobType, preferredWorkLocation, noticePeriod, expectedSalary,
         technicalSkills, softSkills, languagesKnown, certifications, toolsAndSoftware,
-        hobbies, pfAccountNumber, aadhaarNumber: encryptedAadhaar, passportNumber: encryptedPassport, digiLockerStatus, bio,
+        hobbies, digiLockerStatus, bio,
         education, schoolCollege, skills, profileComplete: true, hasUnpublishedChanges: true
       },
       create: {
-        userId, legalFullName, photoUrl, dateOfBirth, gender, contactNumber, address, city, state, pincode,
+        userId, legalFullName, photoUrl, dateOfBirth, gender, contactNumber: encryptedContact, address, city, state, pincode,
         schoolName, schoolBoard, schoolPassingYear, schoolPercentage,
         twelfthSchoolName, twelfthBoard, twelfthPassingYear, twelfthPercentage,
         collegeName, collegeId: parsedCollegeId, degree, branch, collegePassingYear, collegeCGPA,
@@ -64,7 +68,7 @@ const completeProfile = async (req, res) => {
         workStatus, currentCompany, jobTitle, workExperience, projects, employmentHistory,
         preferredJobType, preferredWorkLocation, noticePeriod, expectedSalary,
         technicalSkills, softSkills, languagesKnown, certifications, toolsAndSoftware,
-        hobbies, pfAccountNumber, aadhaarNumber: encryptedAadhaar, passportNumber: encryptedPassport, digiLockerStatus, bio,
+        hobbies, digiLockerStatus, bio,
         education, schoolCollege, skills, profileComplete: true
       }
     })
@@ -74,7 +78,7 @@ const completeProfile = async (req, res) => {
       const u = await prisma.user.update({ where: { id: userId }, data: { name: legalFullName.trim() } })
       updatedName = u.name
     }
-    res.json({ message: 'Profile saved successfully', student, name: updatedName })
+    res.json({ message: 'Profile saved successfully', student: { ...student, contactNumber: decrypt(student.contactNumber), aadhaarNumber: null, passportNumber: null, panNumber: null, pfAccountNumber: null }, name: updatedName })
     try {
       const { checkStudentProfile } = require('../utils/fraudDetection')
       checkStudentProfile(student).catch(e => console.error('Fraud check failed:', e.message))
@@ -108,7 +112,7 @@ const moveToGrid = async (req, res) => {
     }
 
     // Snapshot the current (draft) profile as the published version shown on the card / public profile.
-    const { publishedProfile: _old, ...snapshot } = student
+    const { publishedProfile: _old, aadhaarNumber: _a, passportNumber: _p, panNumber: _pan, pfAccountNumber: _pf, ...snapshot } = student
 
     await prisma.student.update({
       where: { userId },

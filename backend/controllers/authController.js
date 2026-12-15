@@ -6,6 +6,7 @@ const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
 const { PrismaClient } = require('@prisma/client')
 const { sendOTPEmail, sendPasswordResetEmail, sendVerificationEmail } = require('../services/emailService')
 const { validateEmail, validateIndianMobile } = require('../utils/emailValidator')
+const { encrypt } = require('../utils/encryption')
 const prisma = new PrismaClient()
 
 const MAX_OTP_ATTEMPTS = 3
@@ -27,10 +28,21 @@ function resetAccountLookup(email) {
   return { OR: [{ email }, { recoveryEmail: email, recoveryEmailVerified: true }] }
 }
 
+// Public sign-up may only create student or company accounts. Admin and college
+// accounts are created only by the admin panel or the scripts in backend/scripts.
+// Anything else in the request (e.g. role: 'admin') is rejected, never saved.
+const SELF_SIGNUP_ROLES = ['student', 'company']
+function signupRole(role) {
+  if (role === undefined || role === null || role === '') return 'student'
+  return SELF_SIGNUP_ROLES.includes(role) ? role : null
+}
+
 // SIGNUP — direct account creation (email verification parked until domain verified)
 const initiateSignup = async (req, res) => {
   try {
-    const { name, email, password, role, mobile, workStatus, companyName, industry, companySize, website, designation } = req.body
+    const { name, email, password, mobile, workStatus, companyName, industry, companySize, website, designation } = req.body
+    const role = signupRole(req.body.role)
+    if (!role) return res.status(400).json({ message: 'You can sign up as a student or a company.' })
 
     // Validate email format and block disposable domains
     const emailCheck = validateEmail(email)
@@ -52,11 +64,11 @@ const initiateSignup = async (req, res) => {
     const user = await prisma.user.create({
       data: {
         name, email, passwordHash,
-        role: role || 'student',
+        role,
         emailVerified: false,
         verificationToken,
-        student: (role === 'student' || !role) ? {
-          create: { contactNumber: mobile || null, workStatus: workStatus || null, profileComplete: false }
+        student: role === 'student' ? {
+          create: { contactNumber: encrypt(mobile) || null, workStatus: workStatus || null, profileComplete: false }
         } : undefined,
         company: role === 'company' ? {
           create: { companyName: companyName || name, mcaStatus: 'pending' }
@@ -90,6 +102,8 @@ const verifyAndCreateAccount = async (req, res) => {
     if (pending.otp !== otp.toString()) return res.status(400).json({ message: 'Invalid code. Please try again.' })
 
     const extra = JSON.parse(pending.extraData || '{}')
+    const role = signupRole(pending.role)
+    if (!role) return res.status(400).json({ message: 'You can sign up as a student or a company.' })
 
     // Create real user account
     const user = await prisma.user.create({
@@ -97,11 +111,11 @@ const verifyAndCreateAccount = async (req, res) => {
         name: pending.name,
         email: pending.email,
         passwordHash: pending.passwordHash,
-        role: pending.role,
-        student: (pending.role === 'student' || !pending.role) ? {
-          create: { contactNumber: extra.mobile || null, workStatus: extra.workStatus || null, profileComplete: false }
+        role,
+        student: role === 'student' ? {
+          create: { contactNumber: encrypt(extra.mobile) || null, workStatus: extra.workStatus || null, profileComplete: false }
         } : undefined,
-        company: pending.role === 'company' ? {
+        company: role === 'company' ? {
           create: { companyName: extra.companyName || pending.name, mcaStatus: 'pending' }
         } : undefined
       }
@@ -138,7 +152,11 @@ const login = async (req, res) => {
     const isMatch = await bcrypt.compare(password, user.passwordHash)
     if (!isMatch) return res.status(400).json({ message: 'Invalid email or password' })
 
-    const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' })
+    // Admins get their admin level in the token here too, so a staff admin who
+    // uses the normal login isn't treated as super admin by adminMiddleware.
+    const claims = { userId: user.id, role: user.role }
+    if (user.role === 'admin') claims.adminRole = user.adminRole || 'super'
+    const token = jwt.sign(claims, process.env.JWT_SECRET, { expiresIn: '7d' })
     const profileComplete = user.student?.profileComplete || false
     res.json({
       message: 'Login successful',
@@ -286,7 +304,7 @@ const resendVerification = async (req, res) => {
 
 const googleAuth = async (req, res) => {
   try {
-    const { credential, googleUser, role } = req.body
+    const { credential, googleUser } = req.body
     if (!credential) return res.status(400).json({ message: 'No Google credential provided' })
 
     // Verify the access token by calling Google's userinfo endpoint
@@ -309,6 +327,8 @@ const googleAuth = async (req, res) => {
     if (user && user.deletedAt) return res.status(403).json({ message: 'This account has been deleted' })
 
     if (!user) {
+      const role = signupRole(req.body.role)
+      if (!role) return res.status(400).json({ message: 'You can sign up as a student or a company.' })
       // Create new account (Google users are auto-verified since Google verified their email)
       const crypto = require('crypto')
       const randomPassword = crypto.randomBytes(32).toString('hex')
@@ -316,9 +336,9 @@ const googleAuth = async (req, res) => {
       user = await prisma.user.create({
         data: {
           name, email, passwordHash,
-          role: role || 'student',
+          role,
           emailVerified: true,
-          student: (role === 'student' || !role) ? {
+          student: role === 'student' ? {
             create: { profileComplete: false }
           } : undefined,
           company: role === 'company' ? {
@@ -328,7 +348,9 @@ const googleAuth = async (req, res) => {
       })
     }
 
-    const token = jwt.sign({ userId: user.id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' })
+    const claims = { userId: user.id, role: user.role }
+    if (user.role === 'admin') claims.adminRole = user.adminRole || 'super'
+    const token = jwt.sign(claims, process.env.JWT_SECRET, { expiresIn: '7d' })
     res.json({
       message: 'Google sign-in successful',
       token,

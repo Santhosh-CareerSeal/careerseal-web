@@ -53,7 +53,7 @@ function ProfileDetails() {
     workStatus: '', currentCompany: '', jobTitle: '', workExperience: '', projects: [], employmentHistory: [],
     preferredJobType: '', preferredWorkLocation: '', noticePeriod: '', expectedSalary: '',
     technicalSkills: '', softSkills: '', languagesKnown: '', certifications: '', toolsAndSoftware: '',
-    hobbies: '', pfAccountNumber: '', aadhaarNumber: '', passportNumber: '',
+    hobbies: '',
     digiLockerStatus: '', bio: ''
   })
 
@@ -198,9 +198,7 @@ function ProfileDetails() {
             technicalSkills: s.technicalSkills || '', softSkills: s.softSkills || '',
             languagesKnown: s.languagesKnown || '', certifications: s.certifications || '',
             toolsAndSoftware: s.toolsAndSoftware || '',
-            hobbies: s.hobbies || '', pfAccountNumber: s.pfAccountNumber || '',
-            aadhaarNumber: s.aadhaarNumber || '',
-            passportNumber: s.passportNumber || '', digiLockerStatus: s.digiLockerStatus || '',
+            hobbies: s.hobbies || '', digiLockerStatus: s.digiLockerStatus || '',
             bio: s.bio || ''
           }))
           if (s.photoUrl) setPhotoPreview(s.photoUrl)
@@ -812,22 +810,6 @@ function ProfileDetails() {
             <div className="flex flex-col gap-4">
               <div><label className={labelClass}>Bio / Summary</label><textarea placeholder="Write 2-3 lines about yourself, your goals and what you bring to the table..." value={form.bio} onChange={e => set('bio', e.target.value)} className={`${inputClass} h-24`} /></div>
               <div><label className={labelClass}>Hobbies</label><input type="text" placeholder="e.g. Chess, Photography, Reading" value={form.hobbies} onChange={e => set('hobbies', e.target.value)} className={inputClass} /></div>
-
-              <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">Government ID details</p>
-                <p className="text-xs text-gray-400 mb-4">These details are stored securely and used only for verification purposes.</p>
-                <div className="flex flex-col gap-4">
-                  <div>
-                    <label className={labelClass}>Aadhaar number</label>
-                    <input type="text" placeholder="XXXX XXXX XXXX" maxLength={14} value={form.aadhaarNumber} onChange={e => set('aadhaarNumber', e.target.value)} className={inputClass} />
-                    <p className="text-xs text-gray-400 mt-1">Real eKYC verification coming soon</p>
-                  </div>
-                  <div>
-                    <label className={labelClass}>Passport number (optional)</label>
-                    <input type="text" placeholder="e.g. A1234567" value={form.passportNumber} onChange={e => set('passportNumber', e.target.value.toUpperCase())} className={inputClass} />
-                  </div>
-                </div>
-              </div>
 
               <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                 <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">Verification status</p>
