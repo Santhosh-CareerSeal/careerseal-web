@@ -352,6 +352,24 @@ function GridCard() {
             </div>
           </div>
 
+          {gridCard?.placement && (
+            <div style={{ position: 'relative', zIndex: 10, marginTop: '18px', display: 'flex', justifyContent: 'center' }}>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', background: 'rgba(93,202,165,0.12)', border: '1px solid rgba(93,202,165,0.45)', borderRadius: '12px', padding: '10px 16px', maxWidth: '360px' }}>
+                <span style={{ fontSize: '18px', flexShrink: 0 }}>🏅</span>
+                <div style={{ textAlign: 'left' }}>
+                  <p style={{ color: '#9FE1CB', fontSize: '13px', fontWeight: 700, margin: 0 }}>
+                    Placed at {gridCard.placement.companyName}{gridCard.placement.role ? ` · ${gridCard.placement.role}` : ''}
+                  </p>
+                  {gridCard.placement.verifiedBy && (
+                    <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '11px', margin: '2px 0 0' }}>
+                      ✓ Verified by {gridCard.placement.verifiedBy}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           <div style={{ position: 'relative', zIndex: 10, marginTop: '20px', textAlign: 'center' }}>
             <p style={{ color: 'rgba(255,255,255,0.35)', fontSize: '12px', margin: '0 0 12px' }}>Your verified identity unlocks every opportunity</p>
             <button onClick={handleDownload} disabled={downloading} className="grid-shine" style={{ background: 'linear-gradient(135deg,#6b4edb,#0d7377)', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 28px', fontSize: '13px', fontWeight: '700', cursor: downloading ? 'not-allowed' : 'pointer', opacity: downloading ? 0.7 : 1 }}>

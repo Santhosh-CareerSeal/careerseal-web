@@ -61,6 +61,24 @@ const getGridCard = async (req, res) => {
     }
     const pub = student.publishedProfile || null
 
+    // Verified placement recorded by a college — a credential the student carries,
+    // independent of their editable draft. CTC is intentionally omitted (private).
+    const placementRec = await prisma.placement.findUnique({ where: { studentId: student.id } })
+    let placement = null
+    if (placementRec) {
+      let verifiedBy = null
+      if (placementRec.collegeId) {
+        const col = await prisma.college.findUnique({ where: { id: placementRec.collegeId }, select: { collegeName: true } })
+        verifiedBy = col?.collegeName || null
+      }
+      placement = {
+        companyName: placementRec.companyName,
+        role: placementRec.role || null,
+        placedAt: placementRec.placedAt,
+        verifiedBy
+      }
+    }
+
     res.json({
       gridCard: {
         gridNumber: student.gridNumber,
@@ -68,6 +86,7 @@ const getGridCard = async (req, res) => {
         email: user.email,
         education: (pub?.education) || 'Not verified yet',
         skills: (pub?.skills) || 'Not added yet',
+        placement,
         aadhaarVerified: false,
         digiLockerVerified: false,
         mcaVerified: false

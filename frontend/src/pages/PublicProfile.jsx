@@ -151,6 +151,15 @@ function PublicProfile() {
                 <h1 className="text-2xl font-extrabold">{profile.name}</h1>
                 <p className="text-[#9FE1CB] font-bold text-sm mb-2">{profile.jobTitle || 'Experienced Professional'}</p>
                 {profile.bio && <p className="text-white/80 text-xs leading-relaxed max-w-xl">{profile.bio}</p>}
+                {profile.placement && (
+                  <div className="mt-2.5 inline-flex items-center gap-2 bg-[#5DCAA5]/15 border border-[#5DCAA5]/40 rounded-lg px-3 py-1.5">
+                    <span className="text-base leading-none">🏅</span>
+                    <span className="text-[#9FE1CB] text-xs font-bold">
+                      Placed at {profile.placement.companyName}{profile.placement.role ? ` · ${profile.placement.role}` : ''}
+                      {profile.placement.verifiedBy && <span className="text-white/50 font-medium"> · ✓ Verified by {profile.placement.verifiedBy}</span>}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
             {/* Contact strip */}

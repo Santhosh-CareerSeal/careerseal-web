@@ -40,7 +40,26 @@ router.get('/profile/:gridNumber', async (req, res) => {
       return match && new Date(match.expiresAt) > new Date()
     })
 
+    // Verified placement (college-recorded). Company + role + verifying college only;
+    // CTC is kept private and never exposed on the public profile.
+    const placementRec = await prisma.placement.findUnique({ where: { studentId: student.id } })
+    let placement = null
+    if (placementRec) {
+      let verifiedBy = null
+      if (placementRec.collegeId) {
+        const col = await prisma.college.findUnique({ where: { id: placementRec.collegeId }, select: { collegeName: true } })
+        verifiedBy = col?.collegeName || null
+      }
+      placement = {
+        companyName: placementRec.companyName,
+        role: placementRec.role || null,
+        placedAt: placementRec.placedAt,
+        verifiedBy
+      }
+    }
+
     res.json({
+      placement,
       name: student.user?.name,
       // Contact is recruiter-only. Phone is stored encrypted; decrypt just for them.
       email: recruiter ? student.user?.email : null,
