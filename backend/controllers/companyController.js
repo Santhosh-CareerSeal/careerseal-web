@@ -1,5 +1,8 @@
 const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
+const { applicantSelect, talentSelect } = require('../utils/studentFields')
+
+const APPLICATION_STATUSES = ['pending', 'applied', 'shortlisted', 'interview', 'hired', 'rejected']
 
 const getCompanyProfile = async (req, res) => {
   try {
@@ -42,7 +45,7 @@ const getDashboardStats = async (req, res) => {
     const recentApplications = await prisma.application.findMany({
       where: { job: { companyId: company.id } },
       include: {
-        student: { include: { user: { select: { name: true, email: true } } } },
+        student: applicantSelect,
         job: { select: { title: true, requiredSkills: true } }
       },
       orderBy: { createdAt: 'desc' },
@@ -77,7 +80,7 @@ const getMyJobs = async (req, res) => {
     if (!company) return res.status(404).json({ message: 'Company not found' })
     const jobs = await prisma.job.findMany({
       where: { companyId: company.id },
-      include: { applications: { include: { student: { include: { user: { select: { name: true, email: true } } } } } } },
+      include: { applications: { include: { student: applicantSelect } } },
       orderBy: { createdAt: 'desc' }
     })
     res.json({ jobs })
@@ -91,6 +94,7 @@ const updateJob = async (req, res) => {
     const userId = req.user.userId
     const { jobId } = req.params
     const company = await prisma.company.findUnique({ where: { userId } })
+    if (!company) return res.status(404).json({ message: 'Company not found' })
     const job = await prisma.job.findFirst({ where: { id: parseInt(jobId), companyId: company.id } })
     if (!job) return res.status(404).json({ message: 'Job not found' })
     // Whitelist editable fields — never trust req.body to set id/companyId/createdAt.
@@ -113,6 +117,7 @@ const deleteJob = async (req, res) => {
     const userId = req.user.userId
     const { jobId } = req.params
     const company = await prisma.company.findUnique({ where: { userId } })
+    if (!company) return res.status(404).json({ message: 'Company not found' })
     const job = await prisma.job.findFirst({ where: { id: parseInt(jobId), companyId: company.id } })
     if (!job) return res.status(404).json({ message: 'Job not found' })
     await prisma.application.deleteMany({ where: { jobId: parseInt(jobId) } })
@@ -131,7 +136,7 @@ const getCandidates = async (req, res) => {
     const applications = await prisma.application.findMany({
       where: { job: { companyId: company.id } },
       include: {
-        student: { include: { user: { select: { name: true, email: true } } } },
+        student: applicantSelect,
         job: { select: { title: true, requiredSkills: true, jobType: true, location: true, experienceLevel: true } }
       },
       orderBy: { createdAt: 'desc' }
@@ -147,7 +152,9 @@ const updateApplicationStatus = async (req, res) => {
     const userId = req.user.userId
     const { applicationId } = req.params
     const { status, rejectionReason, rejectionNote } = req.body
+    if (!APPLICATION_STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status' })
     const company = await prisma.company.findUnique({ where: { userId } })
+    if (!company) return res.status(404).json({ message: 'Company not found' })
     const application = await prisma.application.findFirst({
       where: { id: parseInt(applicationId), job: { companyId: company.id } }
     })
@@ -186,7 +193,7 @@ const searchTalent = async (req, res) => {
           { preferredWorkLocation: { contains: location, mode: 'insensitive' } }
         ]})
       },
-      include: { user: { select: { name: true, email: true } } },
+      select: talentSelect,
       take: 20
     })
     res.json({ students })
@@ -206,7 +213,7 @@ const getAnalytics = async (req, res) => {
     })
     const applications = await prisma.application.findMany({
       where: { job: { companyId: company.id } },
-      include: { student: true, job: { select: { title: true } } }
+      include: { student: { select: { technicalSkills: true } }, job: { select: { title: true } } }
     })
     const pipeline = {
       applied: applications.length,
