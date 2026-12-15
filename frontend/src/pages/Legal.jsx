@@ -18,7 +18,7 @@ function Legal() {
       <div className="bg-[#1A3C6E] px-6 py-4">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate('/')}>
-            <svg width="18" height="18" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+            <img src="/logo-mark-white.svg" alt="GRID" width="18" height="18" />
             <span className="text-white font-bold text-lg">GRID</span>
           </div>
           <button onClick={() => navigate(-1)} className="text-white/60 text-sm hover:text-white">← Back</button>

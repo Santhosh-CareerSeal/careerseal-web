@@ -60,7 +60,7 @@ function RegisterCompany() {
         style={{ background: 'linear-gradient(165deg,#0c1f3d,#3c3489)' }}>
         <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at 85% 12%, rgba(107,78,219,.5), transparent 55%), radial-gradient(circle at 8% 92%, rgba(13,115,119,.4), transparent 55%)' }}></div>
         <div className="relative z-10 flex items-center gap-2">
-          <svg width="24" height="24" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-white.svg" alt="GRID" width="24" height="24" />
           <span className="text-xl font-extrabold">GRID</span>
         </div>
         <div className="relative z-10 my-auto">
@@ -87,7 +87,7 @@ function RegisterCompany() {
         <div className="max-w-md w-full mx-auto">
 
           <div className="flex items-center gap-2 mb-8 md:hidden">
-            <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+            <img src="/logo-mark-white.svg" alt="GRID" width="22" height="22" />
             <span className="text-[#17304f] font-extrabold text-xl">GRID</span>
           </div>
 

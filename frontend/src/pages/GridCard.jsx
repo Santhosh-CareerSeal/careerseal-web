@@ -272,7 +272,7 @@ function GridCard() {
       {/* Navbar */}
       <div style={{ background: 'rgba(255,255,255,0.04)', borderBottom: '1px solid rgba(255,255,255,0.08)', padding: '12px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }} onClick={() => navigate('/dashboard')}>
-          <svg width="18" height="18" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-white.svg" alt="GRID" width="18" height="18" />
           <span style={{ color: 'white', fontWeight: '700', fontSize: 'clamp(12px, 3.5vw, 16px)' }}>GRID</span>
         </div>
         <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
@@ -316,7 +316,7 @@ function GridCard() {
             {/* Row 1 — GRID brand + GRID CARD */}
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'relative', zIndex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <svg width="14" height="14" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+                <img src="/logo-mark-white.svg" alt="GRID" width="14" height="14" />
                 <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '9px', letterSpacing: '2px', fontWeight: '700' }}>GRID</span>
               </div>
               <span style={{ color: 'rgba(255,255,255,0.25)', fontSize: '9px' }}>GRID CARD</span>

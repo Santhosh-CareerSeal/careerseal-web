@@ -23,7 +23,7 @@ function Sidebar({ active, setActive, college, navigate }) {
   return (
     <div style={{ width: '200px', background: 'linear-gradient(180deg,#0c1f3d,#3c3489)', padding: '16px', display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0, minHeight: '100vh' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '16px', paddingBottom: '12px', borderBottom: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer' }} onClick={() => navigate(getHomeDest())}>
-        <svg width="16" height="16" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+        <img src="/logo-mark-white.svg" alt="GRID" width="16" height="16" />
         <span style={{ color: 'white', fontSize: '13px', fontWeight: '700' }}>GRID</span>
       </div>
       <div style={{ background: 'rgba(255,255,255,0.06)', borderRadius: '8px', padding: '10px', marginBottom: '10px', textAlign: 'center' }}>

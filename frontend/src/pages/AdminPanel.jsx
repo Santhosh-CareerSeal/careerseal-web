@@ -427,7 +427,7 @@ function AdminPanel() {
     <div className="min-h-screen bg-transparent">
       <div className="bg-[#0f1e3d] px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <svg width="20" height="20" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-white.svg" alt="GRID" width="20" height="20" />
           <span className="text-white font-bold">GRID Admin</span>
           {isStaff ? (
             <span className="flex items-center gap-1.5 text-[13px] font-bold text-white">

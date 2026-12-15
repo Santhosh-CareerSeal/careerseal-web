@@ -30,7 +30,7 @@ function Register() {
 
       <div className="relative z-10 w-full max-w-2xl">
         <div className="flex items-center justify-center gap-2 mb-7">
-          <svg width="24" height="24" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-white.svg" alt="GRID" width="24" height="24" />
           <span className="text-white font-extrabold text-xl">GRID</span>
         </div>
 

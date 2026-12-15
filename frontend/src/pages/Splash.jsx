@@ -131,10 +131,7 @@ function Splash() {
       <div className="absolute inset-0 pointer-events-none" style={{ background: 'radial-gradient(circle at 50% 32%, rgba(107,78,219,.4), transparent 60%)' }}></div>
 
       <div className="relative z-10 flex items-center gap-2 mb-1">
-        <svg width="22" height="22" viewBox="0 0 22 22">
-          <circle cx="11" cy="11" r="11" fill="#6b4edb" />
-          <path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        </svg>
+        <img src="/logo-mark-white.svg" alt="GRID" width="28" height="28" />
         <h1 className="text-white text-3xl font-bold">GRID</h1>
       </div>
       <p className="relative z-10 text-[#9fe1cb] text-sm tracking-wider mb-5 h-4">{mottoText}</p>

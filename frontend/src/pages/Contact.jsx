@@ -52,7 +52,7 @@ function Contact() {
     <div className="min-h-screen bg-transparent flex flex-col">
       <div className="bg-[#1A3C6E] px-6 py-4 flex items-center justify-between">
         <Link to={homeDest} className="flex items-center gap-2" style={{ textDecoration: 'none' }}>
-          <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-white.svg" alt="GRID" width="22" height="22" />
           <span className="text-white font-bold text-lg">GRID</span>
         </Link>
         <Link to={homeDest} className="text-white/80 text-sm font-bold" style={{ textDecoration: 'none' }}>Home</Link>

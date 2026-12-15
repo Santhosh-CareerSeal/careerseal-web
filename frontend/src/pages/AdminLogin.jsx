@@ -31,7 +31,7 @@ function AdminLogin() {
     <div className="min-h-screen bg-[#0f1e3d] flex items-center justify-center px-4">
       <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm">
         <div className="flex items-center gap-2 mb-6">
-          <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-navy.svg" alt="GRID" width="22" height="22" />
           <span className="font-bold text-[#1A3C6E] text-lg">GRID Admin</span>
         </div>
         <h1 className="text-xl font-bold text-[#1A3C6E] mb-1">Admin access</h1>

@@ -13,7 +13,7 @@ function LoginChooser() {
       style={{ background: 'linear-gradient(165deg,#0c1f3d,#3c3489)' }}>
       <div className="w-full max-w-sm">
         <div className="flex items-center justify-center gap-2 mb-1">
-          <svg width="26" height="26" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
+          <img src="/logo-mark-white.svg" alt="GRID" width="26" height="26" />
           <h1 className="text-2xl font-extrabold text-white">GRID</h1>
         </div>
         <p className="text-white/50 text-sm text-center mb-8">Log in to your account</p>
