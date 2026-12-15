@@ -1,6 +1,7 @@
 const { PrismaClient } = require('@prisma/client')
 const crypto = require('crypto')
 const prisma = new PrismaClient()
+const { decrypt } = require('../utils/encryption')
 
 const randomGridNumber = () => {
   const year = new Date().getFullYear()
@@ -59,7 +60,10 @@ const getGridCard = async (req, res) => {
       await prisma.student.update({ where: { userId }, data: { publishedProfile: snap } })
       student.publishedProfile = snap
     }
-    const pub = student.publishedProfile || null
+    // The snapshot keeps the phone encrypted; decrypt it for the student's own card.
+    const pub = student.publishedProfile
+      ? { ...student.publishedProfile, contactNumber: decrypt(student.publishedProfile.contactNumber) }
+      : null
 
     res.json({
       gridCard: {

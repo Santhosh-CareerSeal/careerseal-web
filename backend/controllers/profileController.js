@@ -44,7 +44,7 @@ const completeProfile = async (req, res) => {
     const student = await prisma.student.upsert({
       where: { userId },
       update: {
-        legalFullName, photoUrl, dateOfBirth, gender, contactNumber, address, city, state, pincode,
+        legalFullName, photoUrl, dateOfBirth, gender, contactNumber: encryptedContact, address, city, state, pincode,
         schoolName, schoolBoard, schoolPassingYear, schoolPercentage,
         twelfthSchoolName, twelfthBoard, twelfthPassingYear, twelfthPercentage,
         collegeName, collegeId: parsedCollegeId, degree, branch, collegePassingYear, collegeCGPA,
@@ -56,7 +56,7 @@ const completeProfile = async (req, res) => {
         education, schoolCollege, skills, profileComplete: true, hasUnpublishedChanges: true
       },
       create: {
-        userId, legalFullName, photoUrl, dateOfBirth, gender, contactNumber, address, city, state, pincode,
+        userId, legalFullName, photoUrl, dateOfBirth, gender, contactNumber: encryptedContact, address, city, state, pincode,
         schoolName, schoolBoard, schoolPassingYear, schoolPercentage,
         twelfthSchoolName, twelfthBoard, twelfthPassingYear, twelfthPercentage,
         collegeName, collegeId: parsedCollegeId, degree, branch, collegePassingYear, collegeCGPA,
@@ -74,7 +74,7 @@ const completeProfile = async (req, res) => {
       const u = await prisma.user.update({ where: { id: userId }, data: { name: legalFullName.trim() } })
       updatedName = u.name
     }
-    res.json({ message: 'Profile saved successfully', student, name: updatedName })
+    res.json({ message: 'Profile saved successfully', student: { ...student, contactNumber: decrypt(student.contactNumber), aadhaarNumber: decrypt(student.aadhaarNumber), passportNumber: decrypt(student.passportNumber) }, name: updatedName })
     try {
       const { checkStudentProfile } = require('../utils/fraudDetection')
       checkStudentProfile(student).catch(e => console.error('Fraud check failed:', e.message))

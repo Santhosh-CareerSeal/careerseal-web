@@ -1,5 +1,6 @@
 const { PrismaClient } = require('@prisma/client')
 const prisma = new PrismaClient()
+const { decrypt } = require('./encryption')
 
 // Verhoeff checksum — the real Aadhaar validation algorithm
 const d = [[0,1,2,3,4,5,6,7,8,9],[1,2,3,4,0,6,7,8,9,5],[2,3,4,0,1,7,8,9,5,6],[3,4,0,1,2,8,9,5,6,7],[4,0,1,2,3,9,5,6,7,8],[5,9,8,7,6,0,4,3,2,1],[6,5,9,8,7,1,0,4,3,2],[7,6,5,9,8,2,1,0,4,3],[8,7,6,5,9,3,2,1,0,4],[9,8,7,6,5,4,3,2,1,0]]
@@ -41,12 +42,17 @@ async function checkStudentProfile(student) {
     }
   }
 
-  // 3. Duplicate phone
-  if (student.contactNumber && student.contactNumber.trim().length >= 10) {
-    const dupePhone = await prisma.student.findFirst({
-      where: { contactNumber: student.contactNumber, id: { not: student.id } },
-      select: { id: true }
+  // 3. Duplicate phone. Phones are stored encrypted with a random IV, so equal
+  // numbers don't have equal stored values: decrypt and compare digits instead.
+  // Fine at current scale; add a keyed hash column if students reach many thousands.
+  const phoneDigits = (v) => (decrypt(v) || '').toString().replace(/\D/g, '').slice(-10)
+  const myPhone = phoneDigits(student.contactNumber)
+  if (myPhone.length === 10) {
+    const others = await prisma.student.findMany({
+      where: { contactNumber: { not: null }, id: { not: student.id } },
+      select: { id: true, contactNumber: true }
     })
+    const dupePhone = others.find(o => phoneDigits(o.contactNumber) === myPhone)
     if (dupePhone) flags.push(['duplicate_phone', 'medium', `Same phone number also used by student ID ${dupePhone.id}`])
   }
 
