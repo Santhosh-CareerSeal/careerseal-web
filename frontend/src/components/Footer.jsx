@@ -7,9 +7,7 @@ function Footer() {
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '24px' }}>
           <div style={{ maxWidth: '280px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '10px' }}>
-              <span style={{ width: '24px', height: '24px', borderRadius: '50%', background: '#6b4edb', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5l9-9" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/></svg>
-              </span>
+              <img src="/logo-mark-white.svg" alt="GRID" width="24" height="24" style={{ flexShrink: 0 }} />
               <span style={{ color: '#fff', fontWeight: 700, fontSize: '16px' }}>GRID</span>
             </div>
             <p style={{ color: 'rgba(255,255,255,0.55)', fontSize: '12px', lineHeight: 1.6, margin: 0 }}>Your career, verified. The GRID Card for every student.</p>

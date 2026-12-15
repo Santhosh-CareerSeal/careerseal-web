@@ -52,8 +52,8 @@ function Navbar({ student, user }) {
       {/* Main navbar */}
       <div className="px-4 py-3 flex justify-between items-center">
         <div className="flex items-center gap-2 cursor-pointer" onClick={() => navigate(getHomeDest())}>
-          <svg width="18" height="18" viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#6b4edb"/><path d="M6 11.5l3 3l7-7" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>
-          <h1 className="text-white text-base font-bold">GRID</h1>
+          <img src="/logo-mark-white.svg" alt="GRID" width="24" height="24" className="shrink-0" />
+          <h1 className="text-white text-base font-bold tracking-tight">GRID</h1>
         </div>
 
         <div className="hidden md:flex items-center gap-4">
