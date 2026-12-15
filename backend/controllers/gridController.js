@@ -56,7 +56,7 @@ const getGridCard = async (req, res) => {
     // The card shows the PUBLISHED snapshot, not the live draft. Back-fill the
     // snapshot once for accounts that were published before this feature existed.
     if (!student.publishedProfile && student.gridPublished) {
-      const { publishedProfile: _old, ...snap } = student
+      const { publishedProfile: _old, aadhaarNumber: _a, passportNumber: _p, panNumber: _pan, pfAccountNumber: _pf, ...snap } = student
       await prisma.student.update({ where: { userId }, data: { publishedProfile: snap } })
       student.publishedProfile = snap
     }
